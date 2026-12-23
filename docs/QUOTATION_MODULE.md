@@ -94,6 +94,7 @@ Same shape as `booking_package_companies`, so conversion is a straight copy.
 | `amount` | DECIMAL(12,2) | one amount per line (= `per_price`) |
 | `activity_date` | DATETIME | activity; stored **as typed** (Malaysia wall-clock in UTC fields), like `bookings.activity_date` |
 | `check_in_date`, `check_out_date` | DATE | accommodation; end > start |
+| `check_in_time`, `check_out_time` | TIME | accommodation; optional planned time, `HH:mm` |
 
 ### `companies.quotation_terms`
 
@@ -155,7 +156,8 @@ The list is ordered by `created_at DESC`.
   "notes": "1. ...",                       // optional, ≤ 5,000 chars
   "items": [                               // 1–30
     { "product_type": "accommodation", "company_id": 42, "product_id": 286, "amount": 600,
-      "check_in_date": "2026-11-14", "check_out_date": "2026-11-16" },
+      "check_in_date": "2026-11-14", "check_out_date": "2026-11-16",
+      "check_in_time": "15:00" },               // times optional
     { "product_type": "activity", "company_id": 43, "product_id": 36, "amount": 270,
       "activity_date": "2026-11-16T07:00" }  // time optional; "as typed"
   ]
