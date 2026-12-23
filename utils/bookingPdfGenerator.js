@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { getBrowser } = require("./puppeteerBrowser");
-const { packageItemTypeLabel, packageItemWhen } = require("./packageItemFormat");
+const { packageItemTypeLabel, packageItemWhen, withTime } = require("./packageItemFormat");
 
 const EXPLORE_SABAH_BASE64 = (() => {
   try {
@@ -74,6 +74,8 @@ function buildHtml(data) {
     activityDate,
     checkInDate,
     checkOutDate,
+    checkInTime,
+    checkOutTime,
     totalOfNight,
     status,
     operatorName,
@@ -98,8 +100,8 @@ function buildHtml(data) {
     ? `<div class="logo-explore"><img src="data:image/png;base64,${EXPLORE_SABAH_BASE64}" alt="Explore Sabah" /></div>`
     : `<div class="logo-explore"><span class="explore-word">Explore</span><span class="sabah-word">SABAH</span><div class="sub">NORTH BORNEO, MALAYSIA</div></div>`;
   const activityDateFormatted = escapeHtml(formatActivityDate(activityDate));
-  const checkInFormatted = escapeHtml(formatActivityDate(checkInDate));
-  const checkOutFormatted = escapeHtml(formatActivityDate(checkOutDate));
+  const checkInFormatted = escapeHtml(withTime(formatActivityDate(checkInDate), checkInTime));
+  const checkOutFormatted = escapeHtml(withTime(formatActivityDate(checkOutDate), checkOutTime));
   const totalNightsDisplay = escapeHtml(`${totalOfNight || 0} MALAM/NIGHTS`);
   const totalPaxDisplay = escapeHtml(`${totalPax || 0} ORANG`);
   const totalPriceFormatted = escapeHtml(Number(totalPrice || 0).toFixed(2));

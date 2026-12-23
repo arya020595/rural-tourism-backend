@@ -35,6 +35,19 @@ function formatTime12h(value) {
   return `${String(hours % 12 || 12).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
 
+/** Stay time "15:00:00" -> "03:00 PM" (midnight is a real time), "" when empty. */
+function formatClock12h(value) {
+  if (!value) return "";
+  const [hours, minutes] = String(value).split(":");
+  const h = Number(hours);
+  return `${String(h % 12 || 12).padStart(2, "0")}:${minutes} ${h >= 12 ? "PM" : "AM"}`;
+}
+
+/** "31-10-2026" + "15:00:00" -> "31-10-2026, 03:00 PM" */
+function withTime(dateText, time) {
+  return time ? `${dateText}, ${formatClock12h(time)}` : dateText;
+}
+
 function isAccommodationItem(item = {}) {
   const type = String(item.productType || "").toLowerCase();
   return type === "accommodation" || (!type && !!item.checkInDate);
@@ -57,7 +70,7 @@ function packageItemTypeLabel(item = {}) {
 function packageItemWhen(item = {}) {
   if (isAccommodationItem(item)) {
     if (!item.checkInDate) return { main: "-", sub: "" };
-    const checkIn = formatDayDmy(item.checkInDate);
+    const checkIn = withTime(formatDayDmy(item.checkInDate), item.checkInTime);
     if (!item.checkOutDate) return { main: checkIn, sub: "" };
     const nights = Math.round(
       (utcDate(String(item.checkOutDate).slice(0, 10)) -
@@ -65,7 +78,7 @@ function packageItemWhen(item = {}) {
         86400000,
     );
     return {
-      main: `${checkIn} – ${formatDayDmy(item.checkOutDate)}`,
+      main: `${checkIn} – ${withTime(formatDayDmy(item.checkOutDate), item.checkOutTime)}`,
       sub: `${nights} malam/night${nights === 1 ? "" : "s"}`,
     };
   }
@@ -82,6 +95,8 @@ const PACKAGE_ITEM_RECEIPT_ATTRIBUTES = [
   "activityDate",
   "checkInDate",
   "checkOutDate",
+  "checkInTime",
+  "checkOutTime",
 ];
 
 function toReceiptPackageItem(p) {
@@ -92,12 +107,15 @@ function toReceiptPackageItem(p) {
     activityDate: p.activityDate,
     checkInDate: p.checkInDate,
     checkOutDate: p.checkOutDate,
+    checkInTime: p.checkInTime,
+    checkOutTime: p.checkOutTime,
   };
 }
 
 module.exports = {
   packageItemTypeLabel,
   packageItemWhen,
+  withTime,
   PACKAGE_ITEM_RECEIPT_ATTRIBUTES,
   toReceiptPackageItem,
 };

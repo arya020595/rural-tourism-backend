@@ -409,6 +409,8 @@ class QuotationService {
         activityDate: dates.activityDate,
         checkInDate: dates.checkInDate,
         checkOutDate: dates.checkOutDate,
+        checkInTime: dates.checkInTime,
+        checkOutTime: dates.checkOutTime,
       };
     });
 
@@ -540,6 +542,8 @@ class QuotationService {
         activityDate: item.activityDate,
         checkInDate: item.checkInDate,
         checkOutDate: item.checkOutDate,
+        checkInTime: item.checkInTime,
+        checkOutTime: item.checkOutTime,
       })),
       company: {
         name: company?.company_name || "",
@@ -615,6 +619,8 @@ class QuotationService {
         product_name: item.description,
         check_in_date: dateOnlyOf(item.checkInDate),
         check_out_date: dateOnlyOf(item.checkOutDate),
+        check_in_time: item.checkInTime ?? null,
+        check_out_time: item.checkOutTime ?? null,
         total_of_night: daysBetween(dateOnlyOf(item.checkInDate), dateOnlyOf(item.checkOutDate)),
         total_price: Number(item.amount),
         package_companies: [],
@@ -636,6 +642,8 @@ class QuotationService {
         activity_date: item.activityDate,
         check_in_date: dateOnlyOf(item.checkInDate),
         check_out_date: dateOnlyOf(item.checkOutDate),
+        check_in_time: item.checkInTime ?? null,
+        check_out_time: item.checkOutTime ?? null,
       })),
     };
   }
