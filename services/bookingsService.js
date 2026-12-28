@@ -17,6 +17,7 @@ const {
   normalizeNullableDate,
   normalizeWallClockDate,
   normalizeDateOnly,
+  normalizeTimeOnly,
 } = require("../utils/normalizers");
 const { buildMeta } = require("../utils/helpers");
 const { readAsBase64DataUri } = require("../utils/fileStorage");
@@ -518,6 +519,8 @@ class BookingsService {
       activity_date: record.activityDate ?? null,
       check_in_date: record.checkInDate ?? null,
       check_out_date: record.checkOutDate ?? null,
+      check_in_time: record.checkInTime ?? null,
+      check_out_time: record.checkOutTime ?? null,
       created_at: record.created_at,
       updated_at: record.updated_at,
     };
@@ -558,6 +561,8 @@ class BookingsService {
       user_fullname: record.userFullname,
       check_in_date: record.checkInDate,
       check_out_date: record.checkOutDate,
+      check_in_time: record.checkInTime ?? null,
+      check_out_time: record.checkOutTime ?? null,
       total_of_night: record.totalOfNight,
       status: record.status,
       receipt_created_at: record.receiptCreatedAt,
@@ -599,6 +604,8 @@ class BookingsService {
       user_fullname: record.userFullname,
       check_in_date: record.checkInDate,
       check_out_date: record.checkOutDate,
+      check_in_time: record.checkInTime ?? null,
+      check_out_time: record.checkOutTime ?? null,
       total_of_night: record.totalOfNight,
       status: record.status,
       receipt_created_at: record.receiptCreatedAt,
@@ -650,14 +657,23 @@ class BookingsService {
       throw badRequest("Package item check_out_date must be after check_in_date.");
     }
 
+    const times = {};
+    for (const [key, snake] of [["checkInTime", "check_in_time"], ["checkOutTime", "check_out_time"]]) {
+      const raw = item?.[snake] ?? item?.[key];
+      times[key] = normalizeTimeOnly(raw);
+      if (raw && !times[key]) {
+        throw badRequest(`Package item ${snake} must be a time in HH:mm format.`);
+      }
+    }
+
     // Keep only the dates that belong to the item's type.
     if (productType === "activity") {
-      return { productType, activityDate, checkInDate: null, checkOutDate: null };
+      return { productType, activityDate, checkInDate: null, checkOutDate: null, checkInTime: null, checkOutTime: null };
     }
     if (productType === "accommodation") {
-      return { productType, activityDate: null, checkInDate, checkOutDate };
+      return { productType, activityDate: null, checkInDate, checkOutDate, ...times };
     }
-    return { productType: null, activityDate, checkInDate, checkOutDate };
+    return { productType: null, activityDate, checkInDate, checkOutDate, ...times };
   }
 
   async normalizePackageCompanies(rawItems = [], transaction = null) {
@@ -895,6 +911,8 @@ class BookingsService {
       checkInDate: normalizedStay.checkInDate,
       checkOutDate: normalizedStay.checkOutDate,
       totalOfNight: normalizedStay.totalOfNight,
+      checkInTime: bookingType === "accommodation" ? normalizeTimeOnly(data.check_in_time) : null,
+      checkOutTime: bookingType === "accommodation" ? normalizeTimeOnly(data.check_out_time) : null,
       status,
       receiptCreatedAt,
       operatorName,
@@ -1040,6 +1058,14 @@ class BookingsService {
         throw error;
       }
       payload.totalDeposit = value;
+    }
+
+    // Missing keeps the saved time; null or "" clears it.
+    if (data.check_in_time !== undefined) {
+      payload.checkInTime = normalizeTimeOnly(data.check_in_time);
+    }
+    if (data.check_out_time !== undefined) {
+      payload.checkOutTime = normalizeTimeOnly(data.check_out_time);
     }
 
     if (data.check_in_date !== undefined) {
@@ -1287,6 +1313,8 @@ class BookingsService {
           activityDate: item.activityDate,
           checkInDate: item.checkInDate,
           checkOutDate: item.checkOutDate,
+          checkInTime: item.checkInTime,
+          checkOutTime: item.checkOutTime,
         }));
 
         await BookingPackageCompany.bulkCreate(rows, { transaction });
@@ -1765,6 +1793,8 @@ class BookingsService {
       activityDate: record.activityDate,
       checkInDate: record.checkInDate,
       checkOutDate: record.checkOutDate,
+      checkInTime: record.checkInTime,
+      checkOutTime: record.checkOutTime,
       totalOfNight: record.totalOfNight,
       status: record.status,
       operatorName: record.operatorName,
@@ -1836,6 +1866,8 @@ class BookingsService {
         accommodationName: record.productName,
         checkInDate: record.checkInDate,
         checkOutDate: record.checkOutDate,
+        checkInTime: record.checkInTime,
+        checkOutTime: record.checkOutTime,
         totalNight: Number(record.totalOfNight || 0),
         totalRooms: totalPax,
         location,
@@ -2009,6 +2041,11 @@ class BookingsService {
         payload.totalOfNight = null;
       }
 
+      if (draft.bookingType !== "accommodation") {
+        payload.checkInTime = null;
+        payload.checkOutTime = null;
+      }
+
       if (draft.bookingType === "accommodation") {
         payload.activityDate = null;
         payload.checkInDate = draft.checkInDate;
@@ -2094,6 +2131,8 @@ class BookingsService {
               activityDate: item.activityDate,
               checkInDate: item.checkInDate,
               checkOutDate: item.checkOutDate,
+              checkInTime: item.checkInTime,
+              checkOutTime: item.checkOutTime,
             })),
             { transaction },
           );

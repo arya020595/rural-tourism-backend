@@ -34,6 +34,8 @@ function serializeItem(item, ownCompanyId) {
     activity_date: plain.activityDate ?? null,
     check_in_date: plain.checkInDate ?? null,
     check_out_date: plain.checkOutDate ?? null,
+    check_in_time: plain.checkInTime ?? null,
+    check_out_time: plain.checkOutTime ?? null,
     is_own: Number(plain.companyId) === Number(ownCompanyId),
   };
 }

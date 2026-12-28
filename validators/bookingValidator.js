@@ -4,6 +4,7 @@ const {
   normalizeNumber,
   isValidDate,
   isValidTime,
+  normalizeTimeOnly,
 } = require("../utils/normalizers");
 
 const ALLOWED_BOOKING_TYPES = ["activity", "accommodation", "package"];
@@ -22,6 +23,15 @@ class ValidationResult {
       message: "Validation failed",
       errors: this.errors,
     };
+  }
+}
+
+// Optional stay times: empty is fine, anything else must be HH:mm.
+function pushTimeErrors(data, errors) {
+  for (const key of ["check_in_time", "check_out_time"]) {
+    if (data[key] !== undefined && data[key] !== null && data[key] !== "" && !normalizeTimeOnly(data[key])) {
+      errors.push(`${key} must be a time in HH:mm format`);
+    }
   }
 }
 
@@ -160,6 +170,8 @@ class BookingValidator {
     ) {
       errors.push("quotation_id must be a positive integer");
     }
+
+    pushTimeErrors(data, errors);
 
     return new ValidationResult(errors.length === 0, errors);
   }
@@ -308,6 +320,8 @@ class BookingValidator {
     ) {
       errors.push("package_companies must be an array");
     }
+
+    pushTimeErrors(data, errors);
 
     return new ValidationResult(errors.length === 0, errors);
   }
