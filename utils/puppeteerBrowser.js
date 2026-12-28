@@ -40,7 +40,8 @@ function resolveExecutablePath() {
 
 async function getBrowser() {
   if (!_browser || !_browser.isConnected()) {
-    if (IS_PRODUCTION) {
+    // The Docker image ships no bundled Chrome, whatever NODE_ENV says.
+    if (IS_PRODUCTION || process.env.PUPPETEER_SKIP_CHROMIUM_DOWNLOAD === "true") {
       const puppeteer = require("puppeteer-core");
       const chromium = require("@sparticuz/chromium");
       _browser = await puppeteer.launch({
