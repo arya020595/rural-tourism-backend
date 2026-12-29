@@ -67,6 +67,16 @@ const QuotationItem = sequelize.define(
       allowNull: true,
       field: "check_out_date",
     },
+    checkInTime: {
+      type: DataTypes.TIME,
+      allowNull: true,
+      field: "check_in_time",
+    },
+    checkOutTime: {
+      type: DataTypes.TIME,
+      allowNull: true,
+      field: "check_out_time",
+    },
   },
   {
     tableName: "quotation_items",

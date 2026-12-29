@@ -51,6 +51,12 @@ function normalizeDateOnly(value) {
   return date.toISOString().split("T")[0];
 }
 
+/** "15:00" or "15:00:00" -> "15:00:00" (MySQL TIME); anything else -> null. */
+function normalizeTimeOnly(value) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.exec(String(value ?? "").trim());
+  return match ? `${match[1]}:${match[2]}${match[3] || ":00"}` : null;
+}
+
 function isValidDate(value) {
   if (!value) return false;
   const date = new Date(value);
@@ -74,6 +80,7 @@ module.exports = {
   normalizeNullableDate,
   normalizeWallClockDate,
   normalizeDateOnly,
+  normalizeTimeOnly,
   isValidDate,
   isValidTime,
 };

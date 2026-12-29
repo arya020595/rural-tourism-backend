@@ -1,6 +1,7 @@
 ﻿const fs = require("fs");
 const path = require("path");
 const { getBrowser } = require("./puppeteerBrowser");
+const { withTime } = require("./packageItemFormat");
 
 const EXPLORE_SABAH_BASE64 = (() => {
   try {
@@ -47,7 +48,7 @@ function formatDateShort(dateStr) {
 function buildHtml(data, pdfUrl) {
   const {
     id, touristFullName, companyName, accommodationName,
-    checkInDate, checkOutDate, totalNight, totalRooms,
+    checkInDate, checkOutDate, checkInTime, checkOutTime, totalNight, totalRooms,
     status, operatorName, operatorEmail, totalPrice,
     createdAt, companyLogoBase64,
     location,
@@ -210,11 +211,11 @@ function buildHtml(data, pdfUrl) {
         </div>
         <div class="receipt-row">
           <div class="row-label">DAFTAR MASUK/<em>CHECK-IN</em></div>
-          <div class="row-value">${escapeHtml(formatDate(checkInDate))}</div>
+          <div class="row-value">${escapeHtml(withTime(formatDate(checkInDate), checkInTime))}</div>
         </div>
         <div class="receipt-row">
           <div class="row-label">DAFTAR KELUAR/<em>CHECK-OUT</em></div>
-          <div class="row-value">${escapeHtml(formatDate(checkOutDate))}</div>
+          <div class="row-value">${escapeHtml(withTime(formatDate(checkOutDate), checkOutTime))}</div>
         </div>
         <div class="receipt-row">
           <div class="row-label">JUMLAH BILANGAN ORANG/<em>TOTAL NO. OF PAX</em></div>
